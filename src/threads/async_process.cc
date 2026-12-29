@@ -1,6 +1,7 @@
 #include <cassert>
 #include <fcntl.h>
 #include <glibmm/spawn.h>
+#include <sys/wait.h>
 
 #include "async_process.h"
 
@@ -56,6 +57,13 @@ std::list<std::string> AsyncProcess::readlines()
 
 bool AsyncProcess::valid()
 {
+  int status = 0;
+  // A child spawned with SPAWN_DO_NOT_REAP_CHILD stays a zombie until waited on,
+  // and getpgid() still succeeds for that zombie.
+  if (pid > 0 && waitpid(pid, &status, WNOHANG) > 0) {
+    return false;
+  }
+
   return pid > 0 && stdin_fd > 0 && stderr_fd > 0 && (getpgid(pid) >= 0) && (fcntl(stdin_fd, F_GETFD) != -1) &&
          (fcntl(stderr_fd, F_GETFD) != -1);
 }
