@@ -66,8 +66,12 @@ void Profiles::handle_load_profile_toggle()
   if (active) {
     // We cannot have two toggles active at the same time, and the current version of GTKmm does not seem to have button groups
     p_modify_profile_toggle->set_active(false);
+    p_load_profile_toggle->set_label("  Back to Profiles");
+    p_load_profile_toggle->set_image_from_icon_name("go-previous");
     p_stack->set_visible_child("loadProfile");
   } else {
+    p_load_profile_toggle->set_label("  Load Profile");
+    p_load_profile_toggle->set_image_from_icon_name("list-add");
     p_stack->set_visible_child("viewProfile");
   }
 }
@@ -103,9 +107,13 @@ void Profiles::handle_modify_profile_toggle()
         }
       }
 
+      p_modify_profile_toggle->set_label("  Back to Profiles");
+      p_modify_profile_toggle->set_image_from_icon_name("go-previous");
       p_stack->set_visible_child("modifyProfile_" + profile_name);
     }
   } else {
+    p_modify_profile_toggle->set_label("  Modify Profile");
+    p_modify_profile_toggle->set_image_from_icon_name("accessories-text-editor");
     p_stack->set_visible_child("viewProfile");
   }
 }
