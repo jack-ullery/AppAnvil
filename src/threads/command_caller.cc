@@ -7,11 +7,25 @@
 #include <memory>
 #include <stdexcept>
 #include <sys/stat.h>
+#include <unistd.h>
+
+namespace {
+// pkexec needs the session bus and runtime dir to reach the polkit agent.
+// Replacing the environment with only PATH drops those variables.
+std::vector<std::string> current_env()
+{
+  std::vector<std::string> envp;
+  for (char **entry = environ; entry != nullptr && *entry != nullptr; ++entry) {
+    envp.emplace_back(*entry);
+  }
+  return envp;
+}
+} // namespace
 
 CommandCaller::results CommandCaller::call_command(const std::vector<std::string> &command)
 {
   results result;
-  std::vector<std::string> envp = { "PATH=/usr/bin:/usr/sbin:/usr/local/bin" };
+  auto envp = current_env();
   Glib::spawn_sync(
     "/usr/sbin/", command, envp, Glib::SpawnFlags::SPAWN_SEARCH_PATH_FROM_ENVP, {}, &result.output, &result.error, &result.exit_status);
   return result;
@@ -43,7 +57,7 @@ std::unique_ptr<AsyncProcess> CommandCaller::call_command_async(const std::vecto
   Glib::Pid child_pid;
   Glib::Pid stdout_fd;
   Glib::Pid stderr_fd;
-  std::vector<std::string> envp = { "PATH=/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin" };
+  auto envp = current_env();
 
   Glib::spawn_async_with_pipes(
     "/usr/sbin/", command, envp, Glib::SpawnFlags::SPAWN_SEARCH_PATH_FROM_ENVP, {}, &child_pid, nullptr, &stdout_fd, &stderr_fd);
