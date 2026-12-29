@@ -45,8 +45,16 @@ std::unique_ptr<AsyncProcess> CommandCaller::call_command_async(const std::vecto
   Glib::Pid stderr_fd;
   std::vector<std::string> envp = { "PATH=/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin" };
 
-  Glib::spawn_async_with_pipes(
-    "/usr/sbin/", command, envp, Glib::SpawnFlags::SPAWN_SEARCH_PATH_FROM_ENVP, {}, &child_pid, nullptr, &stdout_fd, &stderr_fd);
+  // pkexec refuses to authenticate if GLib reparents it to pid 1.
+  Glib::spawn_async_with_pipes("/usr/sbin/",
+                               command,
+                               envp,
+                               Glib::SpawnFlags::SPAWN_SEARCH_PATH_FROM_ENVP | Glib::SpawnFlags::SPAWN_DO_NOT_REAP_CHILD,
+                               {},
+                               &child_pid,
+                               nullptr,
+                               &stdout_fd,
+                               &stderr_fd);
 
   return std::make_unique<AsyncProcess>(child_pid, stdout_fd, stderr_fd);
 }
