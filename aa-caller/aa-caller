@@ -3,6 +3,7 @@
 import asyncio
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -29,6 +30,9 @@ def get_ps():
 # TODO: This is gross and we should fix it by not callinf --show-cursor
 #  We should instead call --follow on the first invocation and write everything to a pipe
 def get_journalctl(cursor = None):
+    if shutil.which("journalctl") is None:
+        return None, None
+
     cmd = ["journalctl", "-r", "-g", "apparmor=", "--output=json", "--show-cursor"]
     if cursor != None:
         cmd += ["--after-cursor", cursor]
